@@ -1,4 +1,6 @@
 const form = document.getElementById('createForm');
+const joinForm = document.getElementById('joinForm');
+const joinResult = document.getElementById('joinResult');
 const errorEl = document.getElementById('createError');
 const section = document.getElementById('adventureSection');
 const titleEl = document.getElementById('adventureTitle');
@@ -14,6 +16,29 @@ const checkBtn = document.getElementById('checkBtn');
 const checkResult = document.getElementById('checkResult');
 
 let currentAdventure = null;
+
+joinForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  joinResult.textContent = '';
+  const fd = new FormData(joinForm);
+  const roomCode = String(fd.get('roomCode') || '').trim().toUpperCase();
+  const nickname = String(fd.get('nickname') || '').trim();
+  if (!roomCode || !nickname) {
+    joinResult.textContent = '请输入房间码和昵称。';
+    return;
+  }
+  const res = await fetch('/api/rooms/join', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ roomCode, nickname })
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    joinResult.textContent = data.error || '加入失败';
+    return;
+  }
+  joinResult.innerHTML = `已加入 <strong>${data.roomCode}</strong>，队友：${data.players.map(p => p.nickname).join('、')}。<a href="/share/${data.shareId}" target="_blank">打开分享页</a>`;
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -46,7 +71,7 @@ function renderAdventure(data) {
   } else {
     coverImg.classList.add('hidden');
   }
-  shareEl.innerHTML = `分享链接：<a href="/share/${data.shareId}" target="_blank">/share/${data.shareId}</a>`;
+  shareEl.innerHTML = `分享链接：<a href="/share/${data.shareId}" target="_blank">/share/${data.shareId}</a> ｜ 房间码：<strong>${data.roomCode || '-'}</strong>`;
 
   worldSummary.textContent = data.skeleton.world.summary;
   worldTheme.textContent = `主题：${data.skeleton.world.theme}`;

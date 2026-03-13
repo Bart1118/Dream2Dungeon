@@ -29,12 +29,21 @@ bash scripts/smoke.sh
 ```
 将自动完成：创建冒险 → 分支推进 → 一致性检查，并输出分享链接。
 
+## 环境变量
+复制并按需修改：
+```bash
+cp .env.example .env
+```
+当前支持：
+- `PORT`：服务端口（默认 3000）
+
 ## API（MVP）
 - `POST /api/adventures` 创建冒险（multipart: title/text/image/enablePixelCover）
 - `GET /api/adventures/:id` 获取冒险详情
 - `POST /api/adventures/:id/branches` 推进分支（nodeIndex + choice A/B/C）
 - `POST /api/adventures/:id/consistency` 一致性检查
-- `GET /api/share/:shareId` 获取分享数据
+- `POST /api/rooms/join` 按房间码加入（body: roomCode, nickname）
+- `GET /api/share/:shareId` 获取分享数据（含房间玩家）
 - `GET /share/:shareId` 分享页
 
 ## 目录结构

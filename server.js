@@ -46,6 +46,10 @@ function shareId() {
   return crypto.randomUUID().split('-')[0];
 }
 
+function roomCode() {
+  return Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
 app.post('/api/adventures', upload.single('image'), async (req, res) => {
   try {
     const title = (req.body.title || '').trim();
@@ -70,10 +74,11 @@ app.post('/api/adventures', upload.single('image'), async (req, res) => {
     }
 
     const share = shareId();
+    const room = roomCode();
 
     const result = await dbp.run(
-      `INSERT INTO adventures (title, input_text, image_path, cover_path, skeleton_json, pixel_cover_enabled, share_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO adventures (title, input_text, image_path, cover_path, skeleton_json, pixel_cover_enabled, share_id, room_code, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
       , [
         skeleton.title,
         inputText,
@@ -82,6 +87,7 @@ app.post('/api/adventures', upload.single('image'), async (req, res) => {
         JSON.stringify(skeleton),
         enablePixelCover ? 1 : 0,
         share,
+        room,
         now()
       ]
     );
@@ -91,6 +97,7 @@ app.post('/api/adventures', upload.single('image'), async (req, res) => {
     res.json({
       id: adventureId,
       shareId: share,
+      roomCode: room,
       skeleton,
       coverUrl: coverPath
     });
@@ -109,7 +116,8 @@ app.get('/api/adventures/:id', async (req, res) => {
     inputText: adventure.input_text,
     coverUrl: adventure.cover_path,
     skeleton: JSON.parse(adventure.skeleton_json),
-    shareId: adventure.share_id
+    shareId: adventure.share_id,
+    roomCode: adventure.room_code
   });
 });
 
@@ -166,12 +174,39 @@ app.get('/api/share/:shareId', async (req, res) => {
   if (!adventure) return res.status(404).json({ error: '未找到分享内容。' });
   const skeleton = JSON.parse(adventure.skeleton_json);
   const branches = await dbp.all('SELECT content FROM branches WHERE adventure_id = ?', [adventure.id]);
+  const players = await dbp.all('SELECT nickname, joined_at FROM room_players WHERE adventure_id = ? ORDER BY id ASC', [adventure.id]);
   res.json({
     id: adventure.id,
     title: adventure.title,
     coverUrl: adventure.cover_path,
+    roomCode: adventure.room_code,
     skeleton,
+    players,
     branches: branches.map(row => JSON.parse(row.content))
+  });
+});
+
+app.post('/api/rooms/join', async (req, res) => {
+  const code = String(req.body.roomCode || '').trim().toUpperCase();
+  const nickname = String(req.body.nickname || '').trim();
+  if (!code) return res.status(400).json({ error: 'roomCode 不能为空。' });
+  if (!nickname) return res.status(400).json({ error: 'nickname 不能为空。' });
+
+  const adventure = await dbp.get('SELECT id, title, share_id, room_code FROM adventures WHERE room_code = ?', [code]);
+  if (!adventure) return res.status(404).json({ error: '房间不存在。' });
+
+  await dbp.run(
+    `INSERT OR IGNORE INTO room_players (adventure_id, nickname, joined_at) VALUES (?, ?, ?)`,
+    [adventure.id, nickname, now()]
+  );
+
+  const players = await dbp.all('SELECT nickname, joined_at FROM room_players WHERE adventure_id = ? ORDER BY id ASC', [adventure.id]);
+  res.json({
+    adventureId: adventure.id,
+    title: adventure.title,
+    roomCode: adventure.room_code,
+    shareId: adventure.share_id,
+    players
   });
 });
 

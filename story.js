@@ -165,6 +165,23 @@ export function consistencyCheck(skeleton, branches = []) {
     if (!hasChar) warnings.push(`节点 ${idx + 1} 缺少核心角色出现。`);
   });
 
+  const seenPairs = new Set();
+  for (const b of branches) {
+    const key = `${b.nodeIndex}-${b.choice}`;
+    if (seenPairs.has(key)) warnings.push(`分支重复：节点${b.nodeIndex} 选择${b.choice} 被重复写入。`);
+    seenPairs.add(key);
+
+    const hasKnownGoal = skeleton.nodes.some(n => (b.nextGoal || '').includes(n.goal.split('、')[0] || n.goal));
+    if (!hasKnownGoal) warnings.push(`分支节点${b.nodeIndex} 的下一目标可能脱离主线：${b.nextGoal}`);
+  }
+
+  const uncoveredNodes = skeleton.nodes
+    .filter((_, idx) => !branches.some(b => Number(b.nodeIndex) === idx + 1 || Number(b.nodeIndex) === idx))
+    .map((n) => n.index);
+  if (uncoveredNodes.length > 0) {
+    warnings.push(`未探索节点：${uncoveredNodes.join(', ')}（可继续推进形成完整战报）`);
+  }
+
   const branchText = branches.map(b => b.summary || '').join(' ');
   worldKeywords.forEach((kw) => {
     if (kw && !branchText.includes(kw) && !skeleton.inputText.includes(kw)) {

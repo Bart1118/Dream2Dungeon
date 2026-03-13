@@ -29,6 +29,7 @@ export async function initDb(db) {
       skeleton_json TEXT NOT NULL,
       pixel_cover_enabled INTEGER DEFAULT 0,
       share_id TEXT UNIQUE NOT NULL,
+      room_code TEXT UNIQUE,
       created_at TEXT NOT NULL
     )
   `);
@@ -45,6 +46,25 @@ export async function initDb(db) {
       FOREIGN KEY(adventure_id) REFERENCES adventures(id)
     )
   `);
+
+  await run(`
+    CREATE TABLE IF NOT EXISTS room_players (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      adventure_id INTEGER NOT NULL,
+      nickname TEXT NOT NULL,
+      joined_at TEXT NOT NULL,
+      UNIQUE(adventure_id, nickname),
+      FOREIGN KEY(adventure_id) REFERENCES adventures(id)
+    )
+  `);
+
+  // lightweight migration for existing DBs
+  try {
+    await run('ALTER TABLE adventures ADD COLUMN room_code TEXT');
+  } catch {}
+  try {
+    await run('CREATE UNIQUE INDEX IF NOT EXISTS idx_adventures_room_code ON adventures(room_code)');
+  } catch {}
 }
 
 export function toDb(db) {

@@ -14,6 +14,22 @@
       </header>
 
       <section class="card">
+        <h2>加入房间</h2>
+        <form id="joinForm">
+          <label>
+            房间码
+            <input type="text" name="roomCode" placeholder="例如：A1B2C3" />
+          </label>
+          <label>
+            你的昵称
+            <input type="text" name="nickname" placeholder="例如：主人的队友" />
+          </label>
+          <button type="submit">加入并查看分享页</button>
+        </form>
+        <div id="joinResult" class="muted"></div>
+      </section>
+
+      <section class="card">
         <h2>创建冒险</h2>
         <form id="createForm">
           <label>
