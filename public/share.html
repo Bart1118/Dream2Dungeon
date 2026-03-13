@@ -3,19 +3,31 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dream2Dungeon 分享</title>
+    <title>Dream2Dungeon 分享页</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <main class="container">
       <section class="card">
-        <h1 id="shareTitle">加载中...</h1>
-        <img id="shareCover" class="cover" alt="封面" />
-        <p class="muted">此页面为只读分享。</p>
+        <div class="share-hero">
+          <div>
+            <span class="badge">只读分享页</span>
+            <h1 id="shareTitle">加载中...</h1>
+            <p class="section-desc">此页面可用来同步查看冒险骨架与分支进度。</p>
+            <div class="share-meta">
+              <span id="shareRoom" class="tag"></span>
+              <span id="sharePlayers" class="muted"></span>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn-ghost" href="/">返回创建页</a>
+            </div>
+          </div>
+          <img id="shareCover" class="cover" alt="冒险封面" />
+        </div>
       </section>
 
       <section class="card">
-        <h2>冒险骨架</h2>
+        <h2 class="section-title">冒险骨架</h2>
         <div id="shareWorld"></div>
         <div id="shareCharacters"></div>
         <div id="shareActs"></div>
@@ -23,8 +35,15 @@
       </section>
 
       <section class="card">
-        <h2>分支推进记录</h2>
+        <h2 class="section-title">分支推进记录</h2>
         <div id="shareBranches"></div>
+      </section>
+
+      <section class="card subtle">
+        <div class="share-footer">
+          <span>Dream2Dungeon · 生成式桌面冒险协作</span>
+          <span class="muted">建议在桌面端查看完整结构</span>
+        </div>
       </section>
     </main>
 

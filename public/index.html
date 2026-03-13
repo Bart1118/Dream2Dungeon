@@ -3,73 +3,111 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dream2Dungeon MVP</title>
+    <title>Dream2Dungeon | 生成式桌面冒险引擎</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
     <main class="container">
       <header class="hero">
-        <h1>Dream2Dungeon</h1>
-        <p>输入文本与图片，生成冒险骨架并进行 A/B/C 分支推进。</p>
+        <div>
+          <span class="badge">可发布 Demo · 冒险协作</span>
+          <h1>Dream2Dungeon</h1>
+          <p>将你的灵感、文本与图像快速转化为可游玩冒险骨架。支持 A/B/C 分支推进、多人房间与分享复盘。</p>
+          <div class="hero-actions">
+            <a class="btn" href="#create">立即创建</a>
+            <a class="btn btn-ghost" href="#join">加入房间</a>
+          </div>
+        </div>
+        <div class="card subtle">
+          <h2 class="section-title">使用流程</h2>
+          <p class="section-desc">围绕“创建 → 加入 → 游玩 → 检查 → 分享”完成一次完整的桌面冒险体验。</p>
+          <div class="flow-grid">
+            <div class="flow-item">
+              <h3>1. 创建</h3>
+              <p>输入世界观与封面，生成冒险骨架。</p>
+            </div>
+            <div class="flow-item">
+              <h3>2. 加入</h3>
+              <p>输入房间码，组建小队并进入分享页。</p>
+            </div>
+            <div class="flow-item">
+              <h3>3. 游玩</h3>
+              <p>在节点中选择 A/B/C 走向并推进分支。</p>
+            </div>
+            <div class="flow-item">
+              <h3>4. 检查/分享</h3>
+              <p>执行一致性检查并输出可读分享页。</p>
+            </div>
+          </div>
+        </div>
       </header>
 
-      <section class="card">
-        <h2>加入房间</h2>
-        <form id="joinForm">
+      <section id="join" class="card">
+        <h2 class="section-title">加入房间</h2>
+        <p class="section-desc">适合队友快速加入，查看已有冒险与分支记录。</p>
+        <form id="joinForm" class="form-grid">
           <label>
             房间码
-            <input type="text" name="roomCode" placeholder="例如：A1B2C3" />
+            <input type="text" name="roomCode" placeholder="例如：A1B2C3" required />
+            <div class="helper">由创建者分享，通常为 6 位字母数字组合。</div>
           </label>
           <label>
             你的昵称
-            <input type="text" name="nickname" placeholder="例如：主人的队友" />
+            <input type="text" name="nickname" placeholder="例如：主人的队友" required />
           </label>
-          <button type="submit">加入并查看分享页</button>
+          <button class="btn btn-secondary" type="submit">加入并打开分享页</button>
         </form>
-        <div id="joinResult" class="muted"></div>
+        <div id="joinResult" class="status" role="status" aria-live="polite">尚未加入任何房间。</div>
       </section>
 
-      <section class="card">
-        <h2>创建冒险</h2>
-        <form id="createForm">
+      <section id="create" class="card">
+        <h2 class="section-title">创建冒险</h2>
+        <p class="section-desc">创建完成后将自动生成房间码与分享链接。</p>
+        <form id="createForm" class="form-grid">
           <label>
             标题
-            <input type="text" name="title" placeholder="例如：风暴塔的契约" />
+            <input type="text" name="title" placeholder="例如：风暴塔的契约" required />
           </label>
           <label>
             冒险文本
-            <textarea name="text" rows="5" placeholder="描述世界观、角色或主题"></textarea>
+            <textarea name="text" rows="6" placeholder="描述世界观、角色或主题" required></textarea>
+            <div class="helper">建议 80-200 字，包含世界观、冲突与角色欲望。</div>
           </label>
           <label>
             上传封面图片
             <input type="file" name="image" accept="image/*" />
+            <div class="helper">支持 JPG / PNG，建议 1:1 或 4:3。</div>
           </label>
           <label class="inline">
             <input type="checkbox" name="enablePixelCover" />
             启用像素风封面生成
           </label>
-          <button type="submit">生成冒险</button>
+          <button class="btn" type="submit">生成冒险骨架</button>
         </form>
-        <div id="createError" class="error"></div>
+        <div id="createError" class="status error" role="alert"></div>
       </section>
 
       <section id="adventureSection" class="card hidden">
         <div class="adventure-header">
           <div>
             <h2 id="adventureTitle"></h2>
-            <p id="shareLink"></p>
+            <div class="adventure-meta">
+              <span id="shareLink"></span>
+              <span id="roomBadge" class="tag"></span>
+            </div>
+            <p class="section-desc">复制分享页链接给队友，即可同步查看冒险骨架与分支推进。</p>
           </div>
-          <img id="coverImg" class="cover" alt="封面" />
+          <img id="coverImg" class="cover" alt="冒险封面" />
         </div>
 
-        <div class="grid">
-          <div>
+        <div class="grid" aria-label="世界观与角色">
+          <div class="list-card">
             <h3>世界观</h3>
             <p id="worldSummary"></p>
             <p class="muted" id="worldTheme"></p>
             <ul id="worldRules"></ul>
           </div>
-          <div>
+          <div class="list-card">
             <h3>角色</h3>
             <ul id="characters"></ul>
           </div>
@@ -77,13 +115,16 @@
 
         <h3>三幕结构</h3>
         <div id="acts"></div>
+        <div id="actsEmpty" class="empty-state hidden">尚未生成三幕结构，请调整输入文本后重试。</div>
 
-        <h3>冒险节点</h3>
+        <h3>冒险节点（游玩入口）</h3>
+        <p class="section-desc">选择 A/B/C 分支推进，系统将生成后续目标与摘要。</p>
         <div id="nodes"></div>
+        <div id="nodesEmpty" class="empty-state hidden">当前没有节点可供推进。</div>
 
         <div class="actions">
-          <button id="checkBtn">一致性检查</button>
-          <div id="checkResult" class="muted"></div>
+          <button id="checkBtn" class="btn btn-ghost" type="button">一致性检查</button>
+          <div id="checkResult" class="status" role="status" aria-live="polite">尚未执行一致性检查。</div>
         </div>
       </section>
     </main>
