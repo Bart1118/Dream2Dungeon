@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dream2Dungeon MVP</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="hero">
+        <h1>Dream2Dungeon</h1>
+        <p>输入文本与图片，生成冒险骨架并进行 A/B/C 分支推进。</p>
+      </header>
+
+      <section class="card">
+        <h2>创建冒险</h2>
+        <form id="createForm">
+          <label>
+            标题
+            <input type="text" name="title" placeholder="例如：风暴塔的契约" />
+          </label>
+          <label>
+            冒险文本
+            <textarea name="text" rows="5" placeholder="描述世界观、角色或主题"></textarea>
+          </label>
+          <label>
+            上传封面图片
+            <input type="file" name="image" accept="image/*" />
+          </label>
+          <label class="inline">
+            <input type="checkbox" name="enablePixelCover" />
+            启用像素风封面生成
+          </label>
+          <button type="submit">生成冒险</button>
+        </form>
+        <div id="createError" class="error"></div>
+      </section>
+
+      <section id="adventureSection" class="card hidden">
+        <div class="adventure-header">
+          <div>
+            <h2 id="adventureTitle"></h2>
+            <p id="shareLink"></p>
+          </div>
+          <img id="coverImg" class="cover" alt="封面" />
+        </div>
+
+        <div class="grid">
+          <div>
+            <h3>世界观</h3>
+            <p id="worldSummary"></p>
+            <p class="muted" id="worldTheme"></p>
+            <ul id="worldRules"></ul>
+          </div>
+          <div>
+            <h3>角色</h3>
+            <ul id="characters"></ul>
+          </div>
+        </div>
+
+        <h3>三幕结构</h3>
+        <div id="acts"></div>
+
+        <h3>冒险节点</h3>
+        <div id="nodes"></div>
+
+        <div class="actions">
+          <button id="checkBtn">一致性检查</button>
+          <div id="checkResult" class="muted"></div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
